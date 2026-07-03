@@ -3,165 +3,285 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Looksmax AI Engine</title>
+    <title>Looksmax AI Expert Desktop & Mobile System</title>
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
 
     <style>
         :root {
-            --bg-color: #0d1117;
-            --card-bg: #161b22;
-            --accent-color: #58a6ff;
-            --neon-green: #39d353;
-            --neon-red: #ff7b72;
-            --text-main: #c9d1d9;
+            --bg-deep: #080b10;
+            --bg-surface: #121824;
+            --border-glow: #1f293d;
+            --accent-blue: #38bdf8;
+            --neon-green: #4ade80;
+            --neon-amber: #fbbf24;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-deep);
             color: var(--text-main);
             margin: 0;
-            padding: 15px;
+            padding: 20px;
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            justify-content: center;
         }
 
-        .app-container { width: 100%; max-width: 480px; box-sizing: border-box; }
-        header { text-align: center; margin-bottom: 20px; }
-        header h1 { font-size: 22px; text-transform: uppercase; color: #fff; margin: 0; }
-        header p { color: #8b949e; font-size: 11px; margin: 5px 0 0 0; }
+        .dashboard {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
 
-        .upload-zone {
-            border: 2px dashed #30363d;
-            border-radius: 12px;
-            padding: 30px 20px;
+        /* Адаптивная сетка для ПК: если экран больше 900px, включается двухколонный режим */
+        @media (min-width: 900px) {
+            .dashboard {
+                grid-template-columns: 400px 1fr;
+            }
+        }
+
+        header {
+            grid-column: 1 / -1;
             text-align: center;
-            background-color: var(--card-bg);
-            cursor: pointer;
-            margin-bottom: 20px;
+            padding: 10px 0 20px 0;
+            border-bottom: 1px solid var(--border-glow);
         }
 
-        #preview { max-width: 100%; max-height: 150px; border-radius: 8px; display: none; margin: 15px auto 0 auto; }
+        header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin: 0;
+            background: linear-gradient(to right, #38bdf8, #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-        /* Лоадер сканирования */
-        .loader-box { display: none; text-align: center; padding: 20px; }
+        header p { color: var(--text-muted); font-size: 12px; margin: 8px 0 0 0; font-family: monospace; }
+
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 20px;
+            box-sizing: border-box;
+            height: fit-content;
+        }
+
+        /* Интерактивная зона сканирования */
+        .scan-zone {
+            border: 2px dashed #2a364f;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #0e131f;
+        }
+
+        .scan-zone:hover { border-color: var(--accent-blue); box-shadow: 0 0 15px rgba(56, 189, 248, 0.15); }
+        #preview { max-width: 100%; max-height: 250px; border-radius: 8px; display: none; margin: 20px auto 0 auto; border: 1px solid var(--border-glow); }
+
+        /* Лоадер */
+        .loader-box { display: none; text-align: center; padding: 30px 0; }
         .spinner {
-            border: 4px solid rgba(88, 166, 255, 0.1);
-            width: 40px;
-            height: 40px;
+            border: 4px solid rgba(56, 189, 248, 0.1);
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
-            border-left-color: var(--accent-color);
+            border-left-color: var(--accent-blue);
             animation: spin 1s linear infinite;
-            margin: 0 auto 10px auto;
+            margin: 0 auto 15px auto;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .loader-text { font-family: monospace; color: var(--accent-blue); font-size: 13px; }
 
-        /* Блок профессионального отчета прямо в приложении */
-        .results-container { display: none; animation: fadeIn 0.5s ease-in-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Сетка метрик */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
 
         .metric-card {
-            background-color: var(--card-bg);
-            border: 1px solid #30363d;
+            background: #182030;
+            border: 1px solid var(--border-glow);
             border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 12px;
-        }
-        .metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .metric-title { font-weight: bold; font-size: 13px; color: #8b949e; }
-        .metric-value { color: var(--accent-color); font-weight: bold; font-size: 15px; }
-
-        .progress-bar-bg { background-color: #21262d; border-radius: 6px; height: 6px; overflow: hidden; }
-        .progress-bar-fill {
-            background: linear-gradient(90deg, var(--accent-color), var(--neon-green));
-            height: 100%;
-            width: 0%;
-            transition: width 0.8s ease-out;
+            padding: 16px;
         }
 
-        .protocol-box {
-            background: #1f242c;
-            border-left: 4px solid var(--neon-green);
-            padding: 12px;
-            border-radius: 0 8px 8px 0;
+        .metric-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .metric-name { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+        .metric-val { font-size: 16px; font-weight: 700; color: var(--accent-blue); font-family: monospace; }
+        .metric-desc { font-size: 11px; color: #64748b; margin-top: 6px; line-height: 1.4; }
+
+        .progress-bar { background: #0f141c; border-radius: 4px; height: 6px; overflow: hidden; width: 100%; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--neon-green)); transition: width 1s cubic-bezier(0.1, 1, 0.1, 1); }
+
+        /* Блок глобального рейтинга */
+        .score-hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .score-title { font-weight: 800; font-size: 16px; letter-spacing: 1px; }
+        .score-num { font-size: 32px; font-weight: 900; font-family: monospace; text-shadow: 0 0 10px rgba(255,255,255,0.1); }
+
+        .protocol-section { background: #111827; border-left: 4px solid var(--neon-green); padding: 15px; border-radius: 0 12px 12px 0; font-size: 13px; line-height: 1.6; color: #e2e8f0; }
+
+        /* Десктопная кнопка */
+        .desktop-btn {
+            display: none;
+            width: 100%;
+            background: linear-gradient(to right, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             font-size: 13px;
-            line-height: 1.5;
+            transition: opacity 0.2s;
         }
+        .desktop-btn:hover { opacity: 0.9; }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
+    <div class="dashboard">
         <header>
-            <h1>Looksmax AI Dashboard</h1>
-            <p>CLINICAL BIO-ANALYSIS SYSTEM</p>
+            <h1>Looksmax AI Anthropometric Hub</h1>
+            <p>SYSTEM STATUS: READY // CORE: MEDIAPIPE FACE MESH v2.0</p>
         </header>
 
-        <div class="upload-zone" id="dropZone">
-            <div id="uploadPrompt">
-                <div style="font-size: 32px;">📸</div>
-                <div style="font-weight: bold; margin-top: 5px;">Загрузить фото для анализа</div>
+        <div class="panel">
+            <div class="scan-zone" id="dropZone">
+                <div id="promptText">
+                    <span style="font-size: 40px; display:block; margin-bottom:10px;">💾</span>
+                    <strong>ВЫБРАТЬ СНИМОК ЛИЦА</strong>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top:8px;">Поддерживается запуск на ПК и Смартфонах</div>
+                </div>
+                <img id="preview" alt="Face Matrix">
             </div>
-            <img id="preview" alt="Face Preview">
+            <input type="file" id="fileInput" accept="image/*" style="display:none;">
+
+            <div class="loader-box" id="loaderBox">
+                <div class="spinner"></div>
+                <div class="loader-text" id="loaderStatus">ИНИЦИАЛИЗАЦИЯ НЕЙРОМАТРИЦЫ...</div>
+            </div>
+
+            <button class="desktop-btn" id="desktopSaveBtn">Скопировать лог для Telegram-бота</button>
         </div>
-        <input type="file" id="fileInput" accept="image/*" style="display: none;">
 
-        <div class="loader-box" id="loaderBox">
-            <div class="spinner"></div>
-            <div id="loaderStatus" style="font-size: 14px; color: var(--accent-color);">Запуск нейросети...</div>
-        </div>
+        <div class="panel" style="display: none;" id="resultsPanel">
+            
+            <div class="score-hero">
+                <div class="score-title">INTELLIGENT PSL SCORE</div>
+                <div class="score-num" id="pslVal">0.0</div>
+            </div>
 
-        <div class="results-container" id="resultsContainer">
-            <div class="metric-card" style="border: 1px solid var(--accent-color);">
-                <div class="metric-header">
-                    <span class="metric-title" style="color: #fff; font-size: 15px;">ОБЩИЙ ИНДЕКС PSL</span>
-                    <span class="metric-value" id="pslVal" style="font-size: 22px; color: #fff;">0.0</span>
+            <h3 style="margin: 20px 0 10px 0; font-size: 14px; text-transform:uppercase; letter-spacing:1px; color: var(--text-muted);">Комплексные биометрические индексы:</h3>
+            
+            <div class="metrics-grid">
+                
+                <div class="metric-card">
+                    <div class="metric-meta">
+                        <span class="metric-name">Индекс маскулинности (FWHR)</span>
+                        <span class="metric-val" id="fwhrVal">0.00</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="fwhrBar"></div></div>
+                    <div class="metric-desc">Ширина скул относительно высоты центральной части лица. Мужской эталон: 1.85 - 2.05.</div>
                 </div>
-            </div>
 
-            <div class="metric-card">
-                <div class="metric-header">
-                    <span class="metric-title">Индекс маскулинности (FWHR)</span>
-                    <span class="metric-value" id="fwhrVal">0.00</span>
+                <div class="metric-card">
+                    <div class="metric-meta">
+                        <span class="metric-name">Наклон глаз (Canthal Tilt)</span>
+                        <span class="metric-val" id="tiltVal">0°</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="tiltBar"></div></div>
+                    <div class="metric-desc">Угол между внутренними и внешними уголками глаз. Положительный наклон формирует "Hunter Eyes".</div>
                 </div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" id="fwhrBar"></div></div>
-            </div>
 
-            <div class="metric-card">
-                <div class="metric-header">
-                    <span class="metric-title">Периорбитальный вектор (Canthal Tilt)</span>
-                    <span class="metric-value" id="tiltVal">Нейтральный</span>
+                <div class="metric-card">
+                    <div class="metric-meta">
+                        <span class="metric-name">Пропорция нижней трети</span>
+                        <span class="metric-val" id="lowerThirdVal">0.00</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="lowerThirdBar"></div></div>
+                    <div class="metric-desc">Отношение расстояния от носа до губ к расстоянию от губ до подбородка. Идеал: 1 к 2 (0.5).</div>
                 </div>
+
+                <div class="metric-card">
+                    <div class="metric-meta">
+                        <span class="metric-name">Компактность средней трети</span>
+                        <span class="metric-val" id="midfaceVal">0.00</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="midfaceBar"></div></div>
+                    <div class="metric-desc">Межзрачковое расстояние к высоте носа. Низкий индекс указывает на избыточное вертикальное развитие.</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-meta">
+                        <span class="metric-name">Угловое развитие челюсти</span>
+                        <span class="metric-val" id="jawRatioVal">0%</span>
+                    </div>
+                    <div class="progress-bar"><div class="progress-fill" id="jawRatioBar"></div></div>
+                    <div class="metric-desc">Соотношение ширины углов нижней челюсти к общей ширине скул. Чем выше %, тем квадратнее лицо.</div>
+                </div>
+
             </div>
 
-            <div class="metric-card">
-                <div style="font-weight: bold; font-size: 14px; margin-bottom: 8px; color: var(--neon-green);">⚙️ Персональный Glow-Up Протокол:</div>
-                <div class="protocol-box" id="protocolText">Расчет рекомендаций...</div>
+            <h3 style="margin: 25px 0 10px 0; font-size: 14px; text-transform:uppercase; letter-spacing:1px; color: var(--text-muted);">Клинические рекомендации (Glow-Up Protocol):</h3>
+            <div class="protocol-section" id="protocolText">
+                Запустите сканирование лица...
             </div>
+
         </div>
     </div>
 
     <script>
+        // Проверка среды исполнения (Внутри Telegram или в стандартном браузере ПК)
         const tg = window.Telegram.WebApp;
-        tg.expand();
+        const isTelegramApp = tg.initData !== "";
+        const desktopSaveBtn = document.getElementById('desktopSaveBtn');
+
+        if (isTelegramApp) {
+            tg.expand();
+        } else {
+            // Если открыто на компьютере, показываем классическую кнопку
+            console.log("Running in standard Desktop environment.");
+        }
 
         const fileInput = document.getElementById('fileInput');
         const dropZone = document.getElementById('dropZone');
         const preview = document.getElementById('preview');
-        const uploadPrompt = document.getElementById('uploadPrompt');
+        const promptText = document.getElementById('promptText');
         const loaderBox = document.getElementById('loaderBox');
         const loaderStatus = document.getElementById('loaderStatus');
-        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsPanel = document.getElementById('resultsPanel');
 
-        let dataToBot = null;
+        let compiledResults = null;
 
-        // Конфигурация ИИ
+        // Конфигурируем MediaPipe Face Mesh
         const faceMesh = new FaceMesh({locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`});
-        faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5 });
-        faceMesh.onResults(onResults);
+        faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.6 });
+        faceMesh.onResults(onFaceMeshResults);
 
         dropZone.addEventListener('click', () => fileInput.click());
 
@@ -169,11 +289,11 @@
             const file = e.target.files[0];
             if (!file) return;
 
-            // Скрываем старые результаты и показываем загрузку
-            resultsContainer.style.display = 'none';
-            uploadPrompt.style.display = 'none';
+            promptText.style.display = 'none';
             loaderBox.style.display = 'block';
-            tg.MainButton.hide();
+            resultsPanel.style.display = 'none';
+            desktopSaveBtn.style.display = 'none';
+            if (isTelegramApp) tg.MainButton.hide();
 
             const reader = new FileReader();
             reader.onload = function(event) {
@@ -183,84 +303,136 @@
                 const img = new Image();
                 img.src = event.target.result;
                 img.onload = async () => {
-                    loaderStatus.innerText = "Черепно-лицевая триангуляция...";
+                    loaderStatus.innerText = "ЧЕРЕПНО-ЛИЦЕВОЕ МОДЕЛИРОВАНИЕ...";
                     await faceMesh.send({ image: img });
                 };
             };
             reader.readAsDataURL(file);
         });
 
-        function onResults(results) {
+        function onFaceMeshResults(results) {
+            loaderBox.style.display = 'none';
+
             if (!results.multiFaceLandmarks || results.multiFaceLandmarks.length === 0) {
-                loaderBox.style.display = 'none';
-                uploadPrompt.style.display = 'block';
+                promptText.style.display = 'block';
                 preview.style.display = 'none';
-                alert("Лицо не найдено. Сделайте фото в анфас при хорошем освещении.");
+                alert("Лицо не идентифицировано. Проверьте: 1) Ракурс строго анфас, 2) Отсутствие очков/волос на лбу, 3) Хороший свет.");
                 return;
             }
 
-            loaderStatus.innerText = "Расчет антропометрических индексов...";
+            loaderStatus.innerText = "МАТЕМАТИЧЕСКИЙ АНАЛИЗ ПРОПОРЦИЙ...";
+            resultsPanel.style.display = 'block';
+
+            const lm = results.multiFaceLandmarks[0];
+
+            // Математический хелпер для расчета расстояния (2D проекция на плоскость сенсора)
+            const getDist = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
+
+            // 1. РАСЧЕТ FWHR
+            const zygomaticWidth = getDist(lm[234], lm[454]);
+            const upperFaceHeight = getDist(lm[8], lm[13]); 
+            const fwhr = parseFloat((zygomaticWidth / upperFaceHeight).toFixed(2));
+
+            // 2. РАСЧЕТ CANTHAL TILT (в градусах)
+            const leftInner = lm[133]; const leftOuter = lm[33];
+            // Вычисляем арктангенс угла наклона линии глаз
+            const rad = Math.atan2(leftInner.y - leftOuter.y, leftOuter.x - leftInner.x);
+            const canthalDegrees = Math.round(rad * (180 / Math.PI));
+
+            // 3. РАСЧЕТ LOWER THIRD RATIO
+            const noseToMouth = getDist(lm[2], lm[13]);
+            const mouthToChin = getDist(lm[13], lm[152]);
+            const lowerThirdRatio = parseFloat((noseToMouth / mouthToChin).toFixed(2));
+
+            // 4. РАСЧЕТ MIDFACE COMPACTNESS INDEX
+            const interpupillary = getDist(lm[468], lm[473]); // Центры зрачков
+            const noseHeight = getDist(lm[8], lm[2]);
+            const midfaceIndex = parseFloat((interpupillary / noseHeight).toFixed(2));
+
+            // 5. JAW-TO-CHEEKBONE RATIO
+            const jawWidth = getDist(lm[172], lm[397]); // Точки углов нижней челюсти
+            const jawToZygomaticPct = Math.round((jawWidth / zygomaticWidth) * 100);
+
+            // --- КОМПЛЕКСНЫЙ СКОРИНГ ПО ШКАЛЕ PSL ---
+            let basePsl = 5.0;
+            let markers = [];
+
+            if (fwhr >= 1.82 && fwhr <= 2.02) { basePsl += 0.6; markers.push("Идеальный мужской FWHR"); }
+            else if (fwhr < 1.70) { basePsl -= 0.4; markers.push("Избыточное вертикальное развитие"); }
+
+            if (canthalDegrees > 2) { basePsl += 0.5; markers.push("Положительный Canthal Tilt (Hunter-стиль)"); }
+            else if (canthalDegrees < -1) { basePsl -= 0.6; markers.push("Отрицательный вектор периорбитальной зоны"); }
+
+            if (lowerThirdRatio >= 0.45 && lowerThirdRatio <= 0.55) { basePsl += 0.4; } 
+            else { basePsl -= 0.3; markers.push("Диспропорция подбородка"); }
+
+            if (jawToZygomaticPct >= 88) { basePsl += 0.5; markers.push("Выраженное латеральное развитие челюсти"); }
+
+            const finalPsl = Math.min(Math.max(parseFloat(basePsl.toFixed(1)), 1.0), 10.0);
+
+            // --- ОТРИСОВКА ИНТЕРФЕЙСА ДАШБОРДА ---
+            document.getElementById('pslVal').innerText = finalPsl;
             
-            setTimeout(() => {
-                loaderBox.style.display = 'none';
-                resultsContainer.style.display = 'block';
+            // Заполнение карточек текстом
+            document.getElementById('fwhrVal').innerText = fwhr;
+            document.getElementById('tiltVal').innerText = `${canthalDegrees}°`;
+            document.getElementById('lowerThirdVal').innerText = lowerThirdRatio;
+            document.getElementById('midfaceVal').innerText = midfaceIndex;
+            document.getElementById('jawRatioVal').innerText = `${jawToZygomaticPct}%`;
 
-                const landmarks = results.multiFaceLandmarks[0];
-                const dist = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
+            // Управление полосами прогресса
+            document.getElementById('fwhrBar').style.width = `${Math.min(Math.max((fwhr - 1.3) * 130, 0), 100)}%`;
+            document.getElementById('tiltBar').style.width = `${Math.min(Math.max((canthalDegrees + 5) * 8, 0), 100)}%`;
+            document.getElementById('lowerThirdBar').style.width = `${Math.min(Math.max((lowerThirdRatio / 0.8) * 100, 0), 100)}%`;
+            document.getElementById('midfaceBar').style.width = `${Math.min(Math.max((midfaceIndex - 0.7) * 200, 0), 100)}%`;
+            document.getElementById('jawRatioBar').style.width = `${Math.min(Math.max(jawToZygomaticPct, 0), 100)}%`;
 
-                // Вычисление индексов
-                const width = dist(landmarks[234], landmarks[454]);
-                const height = dist(landmarks[8], landmarks[13]);
-                const fwhr = parseFloat((width / height).toFixed(2));
+            // ГЕНЕРАЦИЯ ГЛУБОКОГО СОВЕТА
+            let adviceHTML = `<strong>Обнаруженные маркеры:</strong> ${markers.join(', ') || 'Нормостеническое развитие'}.<br><br>`;
+            if (jawToZygomaticPct < 85 || lowerThirdRatio > 0.55) {
+                adviceHTML += `⚡ <strong>Челюстно-лицевой вектор:</strong> Наблюдается дефицит объема нижней трети лица. Рекомендуется жесткий протокол Мьюинга (акцентированный прижим корня языка к небу) для выталкивания максиллы вперед, а также жевание жесткой мастики для гипертрофии жевательных мышц (masseters).`;
+            } else {
+                adviceHTML += `⚡ <strong>Челюстно-лицевой вектор:</strong> Углы челюсти и скулы развиты отлично. Твоя основная задача — Leanmaxxing. Снижай процент жира в организме до 10-12%. Это уберет подкожную прослойку, сделает скуловую дугу острой как бритва и визуально усилит твой Canthal Tilt.`;
+            }
+            document.getElementById('protocolText').innerHTML = adviceHTML;
 
-                const eyeInner = landmarks[133];
-                const eyeOuter = landmarks[33];
-                const tiltDiff = eyeInner.y - eyeOuter.y;
+            // СБОР ДАННЫХ ДЛЯ БЭКЕНДА
+            compiledResults = {
+                psl: finalPsl,
+                fwhr: fwhr,
+                tilt: `${canthalDegrees}°`,
+                lowerThird: lowerThirdRatio,
+                jawPct: `${jawToZygomaticPct}%`
+            };
 
-                let tiltText = "Нейтральный 😐";
-                let pslBonus = 0;
-                if (tiltDiff > 0.004) { tiltText = "Положительный (Hunter Eyes)  eagle_hawk "; pslBonus = 0.6; }
-                else if (tiltDiff < -0.004) { tiltText = "Отрицательный 👁"; pslBonus = -0.5; }
-
-                let basePsl = 4.5;
-                let advice = "";
-                if (fwhr >= 1.75 && fwhr <= 1.95) {
-                    basePsl = 5.4;
-                    advice = "Отличный индекс FWHR. Фокусируйся на Leanmaxxing (снижении жира до 11%), чтобы подчеркнуть углы челюсти и скулы.";
-                } else {
-                    basePsl = 4.8;
-                    advice = "Лицо слегка вытянуто вертикально. Рекомендуется поработать над осанкой шеи (Мьюинг) и подобрать стрижку с объемом по бокам для баланса пропорций.";
-                }
-                
-                const finalPsl = parseFloat((basePsl + pslBonus).toFixed(1));
-
-                // Обновляем элементы на экране
-                document.getElementById('pslVal').innerText = `${finalPsl} / 10`;
-                document.getElementById('fwhrVal').innerText = fwhr;
-                document.getElementById('tiltVal').innerText = tiltText;
-                document.getElementById('protocolText').innerText = advice;
-
-                // Заполняем полосу прогресса
-                const fwhrPercent = Math.min(Math.max((fwhr - 1.4) * 150, 10), 100);
-                document.getElementById('fwhrBar').style.width = `${fwhrPercent}%`;
-
-                // Сохраняем данные для отправки в чат, ЕСЛИ пользователь этого захочет
-                dataToBot = { fwhr: fwhr, tilt: tiltText, psl: finalPsl, advice: advice };
-
-                // Активируем кнопку Telegram в самом низу экрана
-                tg.MainButton.setText("СОХРАНИТЬ РЕЗУЛЬТАТ В ЧАТ");
-                tg.MainButton.color = "#238636";
+            // Выбор логики сохранения (Браузер ПК или Мобильный Telegram)
+            if (isTelegramApp) {
+                tg.MainButton.setText("ОТПРАВИТЬ ДАННЫЕ В БОТА");
+                tg.MainButton.color = "#10b981";
                 tg.MainButton.show();
-            }, 1200); // Имитация красивой задержки ИИ
+            } else {
+                desktopSaveBtn.style.display = 'block';
+            }
         }
 
-        // Кнопка внизу экрана отправит данные в бот и закроет приложение только в самом конце
-        tg.MainButton.onClick(() => {
-            if (dataToBot) {
-                tg.sendData(JSON.stringify(dataToBot));
-                tg.close();
+        // Логика кнопки для обычного ПК-браузера
+        desktopSaveBtn.addEventListener('click', () => {
+            if (compiledResults) {
+                const textLog = `=== LOOKSMAX AI REPORT ===\nPSL Score: ${compiledResults.psl}\nFWHR: ${compiledResults.fwhr}\nCanthal Tilt: ${compiledResults.tilt}\nLower Third: ${compiledResults.lowerThird}\nJaw/Zygomatic: ${compiledResults.jawPct}`;
+                navigator.clipboard.writeText(textLog);
+                alert("Детальный лог успешно скопирован в буфер обмена компьютера! Можешь просто вставить (Ctrl+V) его в чат своего телеграм-боту.");
             }
         });
+
+        // Логика кнопки для Telegram внутри смартфона
+        if (isTelegramApp) {
+            tg.MainButton.onClick(() => {
+                if (compiledResults) {
+                    tg.sendData(JSON.stringify(compiledResults));
+                    tg.close();
+                }
+            });
+        }
     </script>
 </body>
 </html>
