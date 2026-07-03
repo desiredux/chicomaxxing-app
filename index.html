@@ -2,78 +2,213 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Looksmax Dashboard</title>
-    <!-- Подключаем официальный скрипт Telegram -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Looksmax AI Dashboard</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        /* CSS: Задаем стиль и футуристичную атмосферу */
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --accent-color: #58a6ff;
+            --neon-green: #39d353;
+            --text-main: #c9d1d9;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: #0b0e14;
-            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
             margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-        .container {
-            max-width: 400px;
-            margin: 0 auto;
-            background: #151a24;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-            border: 1px solid #222b3c;
-        }
-        h1 { font-size: 22px; color: #0088cc; margin-bottom: 5px; }
-        p.subtitle { color: #8899a6; font-size: 14px; margin-top: 0; }
-        .stat-card {
-            background: #1f2736;
             padding: 15px;
-            border-radius: 12px;
-            margin: 20px 0;
-            border-left: 4px solid #0088cc;
-            text-align: left;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-user-select: none;
         }
-        .btn-upload {
-            background: linear-gradient(135deg, #0088cc, #00aacc);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 10px;
-            cursor: pointer;
+
+        .app-container {
             width: 100%;
-            transition: 0.2s;
+            max-width: 480px;
+            box-sizing: border-box;
         }
-        .btn-upload:active { transform: scale(0.98); }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #fff;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(88, 166, 255, 0.5);
+        }
+
+        header p {
+            color: #8b949e;
+            font-size: 12px;
+            margin: 5px 0 0 0;
+        }
+
+        /* Карточки с метриками */
+        .metric-card {
+            background-color: var(--card-bg);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-title {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .metric-value {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* Прогресс-бары */
+        .progress-bar-bg {
+            background-color: #21262d;
+            border-radius: 6px;
+            height: 8px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-color), var(--neon-green));
+            height: 100%;
+            width: 0%; /* Будет меняться через JS */
+            transition: width 1s ease-in-out;
+        }
+
+        /* Интерактивная зона загрузки */
+        .upload-zone {
+            border: 2px dashed #30363d;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            background-color: var(--card-bg);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent-color);
+        }
+
+        .upload-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        /* Скрытый инпут для файлов */
+        #fileInput {
+            display: none;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+            margin-top: 15px;
+        }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>LOOKSMAXXING AI</h1>
-    <p class="subtitle">Clinical Face Diagnostics</p>
-    
-    <div class="stat-card">
-        <h3 style="margin:0 0 5px 0; font-size:16px;">Текущий статус профиля</h3>
-        <p style="margin:0; font-size:14px; color:#a0aec0;">Проанализировано фото: 0</p>
-        <p style="margin:5px 0 0 0; font-size:14px; color:#a0aec0;">Средний балл PSL: N/A</p>
+    <div class="app-container">
+        <header>
+            <h1>Looksmax AI</h1>
+            <p>ADVANCED FACIAL ANTHROPOMETRY v2.0</p>
+        </header>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-title">Симметрия лица (Facial Symmetry)</span>
+                <span class="metric-value" id="symmetryVal">84%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="symmetryBar"></div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-header">
+                <span class="metric-title">Гониальный угол (Jawline Angle)</span>
+                <span class="metric-value" id="jawVal">78%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="jawBar"></div>
+            </div>
+        </div>
+
+        <div class="upload-zone" id="dropZone">
+            <div class="upload-icon">📸</div>
+            <div style="font-weight: bold; font-size: 15px;">Загрузить селфи для ИИ-анализа</div>
+            <div style="font-size: 12px; color: #8b949e; margin-top: 5px;">Анфас, хорошее освещение, без очков</div>
+            <img id="preview" class="preview-image" alt="Preview">
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*">
     </div>
 
-    <button class="btn-upload" id="uploadBtn">ЗАГРУЗИТЬ ФОТО ДЛЯ ИИ-ТЕСТА</button>
-</div>
+    <script>
+        // Инициализация Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Разворачиваем на весь экран смартфона
+        
+        // Настройка главной кнопки Telegram (внизу экрана)
+        tg.MainButton.setText("ЗАПУСТИТЬ АНАЛИЗ");
+        tg.MainButton.textColor = "#FFFFFF";
+        tg.MainButton.color = "#238636"; // Зеленый цвет кнопки
 
-<script>
-    // Инициализация Telegram Web App
-    const tg = window.Telegram.WebApp;
-    tg.expand(); // Развернуть приложение на весь экран
+        // Анимируем прогресс-бары при загрузке страницы для красоты
+        window.addEventListener('load', () => {
+            document.getElementById('symmetryBar').style.width = '84%';
+            document.getElementById('jawBar').style.width = '78%';
+        });
 
-    document.getElementById('uploadBtn').addEventListener('click', () => {
-        // Пример взаимодействия: закрываем веб-апп и просим бота прислать сообщение
-        tg.sendData("start_scan_from_app");
-        tg.close();
-    });
-</script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+
+        // Клик по зоне загрузки открывает галерею/камеру телефона
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        // Когда пользователь выбрал фото
+        fileInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block'; // Показываем превью фото
+                    tg.MainButton.show(); // Показываем главную кнопку Telegram
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Что происходит при нажатии на главную кнопку Telegram
+        tg.MainButton.onClick(() => {
+            tg.sendData("photo_uploaded_via_app"); // Отправляем сигнал боту
+            tg.close(); // Закрываем мини-приложение
+        });
+    </script>
 </body>
 </html>
