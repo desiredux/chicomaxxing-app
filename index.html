@@ -18,6 +18,7 @@
             --accent-purple: #6d28d9;
             --status-green: #15803d;
             --status-orange: #b45309;
+            --status-red: #dc2626;
             --text-main: #0f172a;
             --text-muted: #475569;
             --card-bg: #f8fafc;
@@ -57,9 +58,10 @@
         .score-title { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; color: #0369a1; }
         .score-num { font-size: 40px; font-weight: 900; font-family: monospace; color: #0369a1; }
 
-        .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 12px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-light); }
+        .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin: 24px 0 12px 0; padding-bottom: 6px; border-bottom: 1px solid var(--border-light); font-weight: 800; }
         .title-purple { color: var(--accent-purple); }
         .title-blue { color: var(--accent-blue); }
+        .title-red { color: var(--status-red); border-bottom-color: #fca5a5; }
 
         .metrics-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
         @media (min-width: 600px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -77,6 +79,11 @@
         .progress-bar { background: #e2e8f0; border-radius: 6px; height: 6px; overflow: hidden; }
         .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); transition: width 0.8s ease-in-out; }
         
+        .advice-box { background: #fffaf5; border: 1px solid #fed7aa; border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); }
+        .advice-list { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-main); line-height: 1.6; }
+        .advice-list li { margin-bottom: 12px; }
+        .advice-list strong { color: #7c2d12; }
+
         .desktop-btn { display: none; width: 100%; background: linear-gradient(to right, #0284c7, #0369a1); color: white; border: none; padding: 14px; font-weight: 700; border-radius: 10px; cursor: pointer; margin-top: 15px; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; transition: opacity 0.2s; }
         .desktop-btn:hover { opacity: 0.9; }
     </style>
@@ -86,15 +93,16 @@
     <div class="dashboard">
         <header>
             <h1>Chicomaxxing AI Hub</h1>
-            <p>ADVANCED FACIAL METRICS & ANTHROPOMETRIC SYSTEM</p>
+            <p>ADVANCED CRANIOFACIAL METRICS & OPTIMIZATION SYSTEM</p>
         </header>
 
+        <!-- Левая панель управления -->
         <div class="panel">
             <div class="scan-zone" id="dropZone">
                 <div id="promptText">
                     <span style="font-size: 40px; display:block; margin-bottom:8px;">📸</span>
                     <strong style="color: var(--text-main);">ЗАГРУЗИТЬ СНИМОК</strong>
-                    <div style="font-size: 12px; color: var(--text-muted); margin-top:6px;">Сделайте фото строго в анфас, без улыбки и наклонов головы.</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top:6px;">Сделайте фото строго анфас при нейтральном освещении без мимики.</div>
                 </div>
                 <img id="preview" alt="Chicomaxxing Premium Face Input">
             </div>
@@ -102,79 +110,82 @@
 
             <div class="loader-box" id="loaderBox">
                 <div class="spinner"></div>
-                <div class="loader-text" id="loaderStatus">ЗАГРУЗКА ИИ-МОДУЛЕЙ...</div>
+                <div class="loader-text" id="loaderStatus">СИНХРОНИЗАЦИЯ ЯДРА...</div>
             </div>
             <button class="desktop-btn" id="desktopSaveBtn">Скопировать лог для бота</button>
         </div>
 
+        <!-- Правая панель расширенных результатов -->
         <div class="panel" style="display: none;" id="resultsPanel">
             <div class="score-hero">
-                <div class="score-title">ИИТОГОВЫЙ ИНДЕКС ПРИВЛЕКАТЕЛЬНОСТИ (PSL)</div>
+                <div class="score-title">ИНТЕЛЛЕКТУАЛЬНЫЙ КОЭФФИЦИЕНТ МАСКУЛИННОСТИ (PSL)</div>
                 <div class="score-num" id="pslVal">0.0</div>
             </div>
 
-            <div class="section-title title-purple">Биомаркеры мягких тканей & Эпидермиса</div>
-            <div class="metrics-grid">
+            <!-- Раздел мимики и тонуса -->
+            <div class="section-title title-purple">Мимический статус и Нейро-Вектор</div>
+            <div class="metrics-grid" style="grid-template-columns: 1fr;">
                 <div class="card" style="border-left: 4px solid var(--accent-purple);">
                     <div>
                         <div class="card-meta">
-                            <span class="card-title">Визуальный возраст кожи</span>
-                            <span class="card-val" id="aiAge" style="color: var(--accent-purple);">Расчет...</span>
-                        </div>
-                        <div class="card-desc">Нейросетевая оценка состояния эпидермиса, морщин и плотности мягких тканей.</div>
-                    </div>
-                    <div>
-                        <div class="progress-bar"><div class="progress-fill" id="ageBar" style="background: var(--accent-purple);"></div></div>
-                    </div>
-                </div>
-                <div class="card" style="border-left: 4px solid var(--accent-purple);">
-                    <div>
-                        <div class="card-meta">
-                            <span class="card-title">Мимический вектор (Vibe)</span>
+                            <span class="card-title">Текущий мимический вектор (Vibe Axis)</span>
                             <span class="card-val" id="aiEmotion" style="color: var(--accent-purple);">Расчет...</span>
                         </div>
-                        <div class="card-desc">Анализ базового выражения лица. Влияет на восприятие уверенности и структуры (NPA).</div>
+                        <div class="card-desc">Определяет паттерны напряжения мягких тканей. Постоянная микромимика способна искажать визуальную симметрию и костные углы.</div>
                     </div>
                 </div>
             </div>
 
-            <div class="section-title title-blue">Краниофациальная архитектура (Костное основание)</div>
+            <!-- Раздел костных структур -->
+            <div class="section-title title-blue">Краниофациальная архитектура (Костный базис)</div>
             <div class="metrics-grid">
+                <!-- FWHR -->
                 <div class="card" style="border-left: 4px solid var(--accent-blue);">
                     <div>
                         <div class="card-meta"><span class="card-title">Индекс маскулинности (FWHR)</span><span class="card-val" id="fwhrVal">0.00</span></div>
-                        <div class="card-desc">Отношение ширины скул к высоте средней трети лица. Главный маркер костной маскулинности.</div>
+                        <div class="card-desc">Пропорция ширины скуловых дуг к высоте средней трети. Нормалондемичный диапазон привлекательности: 1.82 - 2.02.</div>
                         <div class="card-status" id="fwhrStatus">---</div>
                     </div>
                     <div class="progress-bar"><div class="progress-fill" id="fwhrBar"></div></div>
                 </div>
                 
+                <!-- Canthal Tilt -->
                 <div class="card" style="border-left: 4px solid var(--accent-blue);">
                     <div>
                         <div class="card-meta"><span class="card-title">Периорбитальный вектор (Tilt)</span><span class="card-val" id="tiltVal">0°</span></div>
-                        <div class="card-desc">Угол между внешними и внутренними уголками глаз. Положительный наклон формирует так называемый «Hunter Eyes» взгляд.</div>
+                        <div class="card-desc">Угол глазной щели. Положительное значение (>2°) создает фенотипический «взгляд охотника», отрицательное — придает усталость.</div>
                         <div class="card-status" id="tiltStatus">---</div>
                     </div>
                     <div class="progress-bar"><div class="progress-fill" id="tiltBar"></div></div>
                 </div>
 
+                <!-- Lower Third -->
                 <div class="card" style="border-left: 4px solid var(--accent-blue);">
                     <div>
                         <div class="card-meta"><span class="card-title">Баланс нижней трети лица</span><span class="card-val" id="lowerThirdVal">0.00</span></div>
-                        <div class="card-desc">Вертикальное соотношение расстояния от носа до рта к расстоянию от рта до низа подбородка. Идеал близок к 0.5.</div>
+                        <div class="card-desc">Вертикальный паттерн. Отношение расстояния от носа до губ к расстоянию от губ до края подбородка. Золотой стандарт: ~0.5.</div>
                         <div class="card-status" id="lowerThirdStatus">---</div>
                     </div>
                     <div class="progress-bar"><div class="progress-fill" id="lowerThirdBar"></div></div>
                 </div>
 
+                <!-- Jaw Ratio -->
                 <div class="card" style="border-left: 4px solid var(--accent-blue);">
                     <div>
                         <div class="card-meta"><span class="card-title">Латеральное развитие челюсти</span><span class="card-val" id="jawRatioVal">0%</span></div>
-                        <div class="card-desc">Ширина углов нижней челюсти (Bigonial) относительно общей ширины лица (Bizygomatic). Норма для мужчин: >88%.</div>
+                        <div class="card-desc">Ширина углов нижней челюсти относительно скул. Высокие показатели (>88%) отражают сильное развитие жевательной системы.</div>
                         <div class="card-status" id="jawRatioStatus">---</div>
                     </div>
                     <div class="progress-bar"><div class="progress-fill" id="jawRatioBar"></div></div>
                 </div>
+            </div>
+
+            <!-- РАЗШИРЕННЫЙ БЛОК: СЛУЖБА РЕКОМЕНДАЦИЙ ПО УСТРАНЕНИЮ ПРОБЛЕМНЫХ ЗОН -->
+            <div class="section-title title-red">Персональный Glow-Up План (Коррекция дефектов)</div>
+            <div class="advice-box">
+                <ul class="advice-list" id="glowUpAdviceContainer">
+                    <!-- Заполняется динамически ИИ на основе расчетов -->
+                </ul>
             </div>
         </div>
     </div>
@@ -190,7 +201,6 @@
         async function initSecondEngine() {
             const weights = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights';
             await faceapi.nets.ssdMobilenetv1.loadFromUri(weights);
-            await faceapi.nets.faceAgeGenderNet.loadFromUri(weights);
             await faceapi.nets.faceExpressionNet.loadFromUri(weights);
             faceApiLoaded = true;
         }
@@ -230,7 +240,7 @@
                 const img = new Image();
                 img.src = event.target.result;
                 img.onload = async () => {
-                    loaderStatus.innerText = "ЯДРО 1: ВЫЧИСЛЕНИЕ АНАТОМИЧЕСКИХ КООРДИНАТ...";
+                    loaderStatus.innerText = "ЯДРО 1: СКАНИРОВАНИЕ КОСТНОЙ АРХИТЕКТУРЫ...";
                     await faceMesh.send({ image: img });
                 };
             };
@@ -242,93 +252,103 @@
                 loaderBox.style.display = 'none';
                 promptText.style.display = 'block';
                 preview.style.display = 'none';
-                alert("Лицо не обнаружено. Пожалуйста, сделайте четкое фронтальное селфи.");
+                alert("Лицо не найдено. Направьте камеру строго перпендикулярно плоскости лица.");
                 return;
             }
 
             const lm = mpResults.multiFaceLandmarks[0];
             const dist = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
 
-            // Метрики
+            // Биометрия
             const fwhr = parseFloat((dist(lm[234], lm[454]) / dist(lm[8], lm[13])).toFixed(2));
             const rad = Math.atan2(lm[133].y - lm[33].y, lm[33].x - lm[133].x);
             const tilt = Math.round(rad * (180 / Math.PI));
             const lowerThird = parseFloat((dist(lm[2], lm[13]) / dist(lm[13], lm[152])).toFixed(2));
             const jawRatio = Math.round((dist(lm[172], lm[397]) / dist(lm[234], lm[454])) * 100);
 
-            let ageEst = "Неопред.";
             let emotionEst = "Нейтральное";
-            let genderEst = "Мужской";
 
             if (faceApiLoaded) {
-                loaderStatus.innerText = "ЯДРО 2: АНАЛИЗ ВОЗРАСТА КОЖИ И ЭМОЦИЙ...";
+                loaderStatus.innerText = "ЯДРО 2: ОЦЕНКА МИМИЧЕСКОГО НАПРЯЖЕНИЯ...";
                 try {
                     const imgElement = document.getElementById('preview');
-                    const apiRes = await faceapi.detectSingleFace(imgElement).withAgeAndGender().withFaceExpressions();
+                    const apiRes = await faceapi.detectSingleFace(imgElement).withFaceExpressions();
                     
                     if (apiRes) {
-                        ageEst = Math.round(apiRes.age);
-                        genderEst = apiRes.gender === "male" ? "Мужской" : "Женский";
                         let exp = apiRes.expressions;
                         let topExp = Object.keys(exp).reduce((a, b) => exp[a] > exp[b] ? a : b);
                         emotionEst = {
-                            neutral: "Нейтральный (NPA+)",
-                            happy: "Улыбка / Радость",
-                            sad: "Усталость",
-                            angry: "Взгляд Охотника (Hunter Vibe)",
-                            fearful: "Напряжение",
-                            disgusted: "Негативный вектор",
-                            surprised: "Приподнятые брови"
+                            neutral: "Нейтральный баланс (NPA+)",
+                            happy: "Гипертонус скуловых мышц (Улыбка)",
+                            sad: "Депрессивный вектор / Усталость мышц",
+                            angry: "Взгляд охотника (Hunter Vibe / Спазм бровей)",
+                            fearful: "Дистресс-напряжение",
+                            disgusted: "Асимметричный зажим",
+                            surprised: "Переразгибание лобного брюшка"
                         }[topExp] || topExp;
                     }
                 } catch (err) {
-                    console.error("Ошибка face-api ядра:", err);
+                    console.error("Ошибка дешифровки мимики:", err);
                 }
             }
 
-            // Динамический расчёт детальных статусов текстом
-            let fwhrTxt = "Нормостенический индекс средней трети";
-            let fwhrColor = "var(--status-orange)";
+            // Логика вердиктов и динамического скоринга
+            let fwhrTxt = "Нормостенический баланс";
+            let fwhrColor = "var(--text-muted)";
             let basePsl = 5.0;
+            let dynamicAdvices = [];
 
             if (fwhr >= 1.82 && fwhr <= 2.02) {
-                fwhrTxt = "Идеал маскулинности (Chico пропорция)";
+                fwhrTxt = "Идеал маскулинности (Chico-пропорция)";
                 fwhrColor = "var(--status-green)";
                 basePsl += 0.5;
-            } else if (fwhr < 1.70) {
+            } else if (fwhr < 1.75) {
                 fwhrTxt = "Вертикальное переразвитие (Удлиненное лицо)";
+                fwhrColor = "var(--status-red)";
+                basePsl -= 0.4;
+                dynamicAdvices.push("<strong>Проблема: Низкий FWHR (Удлиненный череп).</strong> Избегайте высоких стрижек с поднятым верхом (высокие помпадуры, фейды с объемом на макушке), которые визуально вытягивают голову. Отдавайте предпочтение стрижкам со средним или увеличенным объемом по бокам для оптического расширения средней трети.");
             }
 
-            let tiltTxt = "Нейтральный наклон (Neutral Tilt)";
+            let tiltTxt = "Нейтральный вектор (Neutral Tilt)";
             let tiltColor = "var(--text-muted)";
             if (tilt > 2) {
-                tiltTxt = "Положительный (Hunter Eyes Vibe)";
+                tiltTxt = "Положительный наклон (Hunter Eyes)";
                 tiltColor = "var(--status-green)";
                 basePsl += 0.5;
-            } else if (tilt < -1) {
-                tiltTxt = "Отрицательный (Усталый/Aesthetic дефицит)";
-                tiltColor = "var(--status-orange)";
+            } else if (tilt < 0) {
+                tiltTxt = "Отрицательный наклон (Aesthetic дефицит)";
+                tiltColor = "var(--status-red)";
+                basePsl -= 0.5;
+                dynamicAdvices.push("<strong>Проблема: Отрицательный Canthal Tilt (Усталый взгляд).</strong> Проводите лимфодренажный массаж периорбитальной зоны для уменьшения отечности нижнего века. Внедрите упражнения на укрепление круговой мышцы глаза. В долгосрочной перспективе или при выраженном дефекте в рамках хардмаксинга исследуется процедура кантопексии.");
             }
 
-            let ltTxt = "Диспропорция подбородка";
+            let ltTxt = "Дисбаланс высоты подбородка";
             let ltColor = "var(--status-orange)";
-            if (lowerThird >= 0.45 && lowerThird <= 0.55) {
+            if (lowerThird >= 0.46 && lowerThird <= 0.54) {
                 ltTxt = "Сбалансированная нижняя треть";
                 ltColor = "var(--status-green)";
                 basePsl += 0.4;
+            } else {
+                dynamicAdvices.push("<strong>Проблема: Диспропорция нижней трети лица.</strong> Необходим строгий контроль положения языка в состоянии покоя — кончик и корень должны быть прижаты к нёбу (Мьюинг/Mewing). Это способствует ремоделированию и выведению максиллы вперед. Также обязательна консультация ортодонта для исключения дистального или глубокого прикуса.");
             }
 
-            let jawTxt = "Слабое латеральное развитие углов челюсти";
-            let jawColor = "var(--status-orange)";
+            let jawTxt = "Слабое латеральное развитие челюсти";
+            let jawColor = "var(--status-red)";
             if (jawRatio >= 88) {
-                jawTxt = "Выраженные углы челюсти (Lateral Development)";
+                jawTxt = "Развитые углы челюсти (Lateral Growth)";
                 jawColor = "var(--status-green)";
                 basePsl += 0.4;
+            } else {
+                dynamicAdvices.push("<strong>Проблема: Недостаточный объем углов челюсти (Masseters).</strong> Начните контролируемые тренировки жевательных мышц с помощью жесткой мастики или специализированных тренажеров (жевать 20-30 минут 3 раза в неделю, избегая перегрузки сустава). Параллельно запустите <i>Leanmaxxing</i> — плавное снижение процента жира в организме до 10-12%, чтобы «обнажить» имеющийся костный рельеф.");
+            }
+
+            if (dynamicAdvices.length === 0) {
+                dynamicAdvices.push("<strong>Краниофациальный каркас в идеальном состоянии.</strong> Явных дефектов геометрии не обнаружено. Рекомендуется фокус на поддержании минимального уровня жира (Leanmaxxing) для максимальной резкости скуловых и челюстных углов, а также качественный уход за кожей.");
             }
 
             const finalPsl = Math.min(Math.max(parseFloat(basePsl.toFixed(1)), 1.0), 10.0);
 
-            // Отрисовка результатов на детальном дашборде
+            // Вывод данных на экран
             loaderBox.style.display = 'none';
             resultsPanel.style.display = 'block';
 
@@ -337,8 +357,9 @@
             document.getElementById('tiltVal').innerText = `${tilt}°`;
             document.getElementById('lowerThirdVal').innerText = lowerThird;
             document.getElementById('jawRatioVal').innerText = `${jawRatio}%`;
+            document.getElementById('aiEmotion').innerText = emotionEst;
             
-            // Текстовые вердикты
+            // Заполнение текстовых статусов под графиками
             document.getElementById('fwhrStatus').innerText = fwhrTxt;
             document.getElementById('fwhrStatus').style.color = fwhrColor;
             document.getElementById('tiltStatus').innerText = tiltTxt;
@@ -348,20 +369,20 @@
             document.getElementById('jawRatioStatus').innerText = jawTxt;
             document.getElementById('jawRatioStatus').style.color = jawColor;
 
-            document.getElementById('aiAge').innerText = `${ageEst} лет (${genderEst})`;
-            document.getElementById('aiEmotion').innerText = emotionEst;
+            // Заполнение динамических советов по исправлению дефектов
+            const adviceContainer = document.getElementById('glowUpAdviceContainer');
+            adviceContainer.innerHTML = dynamicAdvices.map(item => `<li>${item}</li>`).join('');
 
-            // Индикаторы шкал
+            // Анимация статус-баров
             document.getElementById('fwhrBar').style.width = `${Math.min(Math.max((fwhr - 1.3) * 130, 0), 100)}%`;
             document.getElementById('tiltBar').style.width = `${Math.min(Math.max((tilt + 5) * 8, 0), 100)}%`;
             document.getElementById('lowerThirdBar').style.width = `${Math.min(Math.max((lowerThird / 0.8) * 100, 0), 100)}%`;
             document.getElementById('jawRatioBar').style.width = `${Math.min(Math.max(jawRatio, 0), 100)}%`;
-            document.getElementById('ageBar').style.width = `${Math.min(Math.max((ageEst / 60) * 100, 10), 100)}%`;
 
             sharedPayload = {
                 psl: finalPsl, fwhr: fwhr, tilt: `${tilt}°`,
                 lowerThird: lowerThird, jawPct: `${jawRatio}%`,
-                age: ageEst, emotion: emotionEst, gender: genderEst
+                age: "Скрыт", emotion: emotionEst, gender: "Мужской"
             };
 
             if (isTelegram) {
@@ -375,9 +396,9 @@
 
         desktopSaveBtn.addEventListener('click', () => {
             if (sharedPayload) {
-                const log = `=== CHICOMAXXING ENGINE LOG ===\nPSL Base: ${sharedPayload.psl}\nFWHR Matrix: ${sharedPayload.fwhr}\nCanthal Tilt: ${sharedPayload.tilt}\nLower Third: ${sharedPayload.lowerThird}\nJaw Width: ${sharedPayload.jawPct}\nSkin Age: ${sharedPayload.age}\nNPA Vibe: ${sharedPayload.emotion}\nGender Axis: ${sharedPayload.gender}`;
+                const log = `=== CHICOMAXXING ENGINE LOG ===\nPSL Base: ${sharedPayload.psl}\nFWHR Matrix: ${sharedPayload.fwhr}\nCanthal Tilt: ${sharedPayload.tilt}\nLower Third: ${sharedPayload.lowerThird}\nJaw Width: ${sharedPayload.jawPct}\nNPA Vibe: ${sharedPayload.emotion}`;
                 navigator.clipboard.writeText(log);
-                alert("Лог анализа скопирован в буфер обмена! Перешлите его вашему боту Chicomaxxing.");
+                alert("Анализ скопирован! Отправьте этот текст боту Chicomaxxing.");
             }
         });
 
